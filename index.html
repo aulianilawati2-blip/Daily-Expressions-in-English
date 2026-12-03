@@ -1,0 +1,2109 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Daily Expressions in English — Interactive Data Visualization | SMKN 3 Bone</title>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js for Interactive Data Visualizations -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            navy: {
+              900: '#0A1D37',
+              800: '#0F294A',
+              700: '#1E3A5F',
+              600: '#2A4D7A',
+            },
+            teal: {
+              500: '#14B8A6',
+              600: '#0D9488',
+              700: '#0F766E',
+            },
+            accent: {
+              500: '#F97316',
+              600: '#EA580C',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #F8FAFC;
+      color: #0F294A;
+      overflow-x: hidden;
+    }
+    /* Custom subtle scrollbars */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F1F5F9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94A3B8;
+    }
+    .page-section {
+      animation: fadeIn 0.3s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .chart-wrapper {
+      position: relative;
+      width: 100%;
+    }
+    /* Audio wave pulse animation */
+    @keyframes pulseRing {
+      0% { transform: scale(0.95); opacity: 0.8; }
+      70% { transform: scale(1.15); opacity: 0; }
+      100% { transform: scale(0.95); opacity: 0; }
+    }
+    .speaking-pulse::after {
+      content: '';
+      position: absolute;
+      inset: -4px;
+      border-radius: 9999px;
+      border: 2px solid #F97316;
+      animation: pulseRing 1.2s infinite;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-slate-50 text-slate-800 antialiased selection:bg-teal-500 selection:text-white">
+
+  <!-- TOP NAVIGATION BAR (Consistent Identity Header) -->
+  <header class="sticky top-0 z-40 bg-navy-800 text-white shadow-lg border-b border-navy-700">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16 md:h-20">
+        <!-- Brand Logo & Title -->
+        <button onclick="navigateTo('home')" class="flex items-center gap-3 text-left group focus:outline-none">
+          <div class="w-10 h-10 md:w-11 md:h-11 rounded-xl bg-gradient-to-br from-teal-500 to-teal-600 flex items-center justify-center shadow-md group-hover:scale-105 transition-transform">
+            <!-- Data + Speech SVG Icon -->
+            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="font-extrabold text-base sm:text-lg md:text-xl tracking-tight text-white">DAILY EXPRESSIONS IN ENGLISH</span>
+              <span class="hidden lg:inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-teal-500/20 text-teal-300 border border-teal-400/30">
+                Data-Driven Learning
+              </span>
+            </div>
+            <p class="text-xs text-slate-300 truncate">Aulia Nilawati, S.Pd — SMKN 3 Bone</p>
+          </div>
+        </button>
+
+        <!-- Desktop Navigation Menu (5 Pages from LK-2) -->
+        <nav class="hidden md:flex items-center gap-1 lg:gap-2" aria-label="Navigasi Utama">
+          <button data-nav="home" onclick="navigateTo('home')" class="nav-btn px-3 py-2 rounded-xl text-sm font-semibold transition-all flex items-center gap-1.5 bg-teal-600 text-white shadow">
+            <span>Beranda</span>
+          </button>
+          <button data-nav="frequency" onclick="navigateTo('frequency')" class="nav-btn px-3 py-2 rounded-xl text-sm font-semibold text-slate-200 hover:bg-navy-700 hover:text-white transition-all flex items-center gap-1.5">
+            <span>Frekuensi</span>
+          </button>
+          <button data-nav="context" onclick="navigateTo('context')" class="nav-btn px-3 py-2 rounded-xl text-sm font-semibold text-slate-200 hover:bg-navy-700 hover:text-white transition-all flex items-center gap-1.5">
+            <span>Peta Konteks</span>
+          </button>
+          <button data-nav="formality" onclick="navigateTo('formality')" class="nav-btn px-3 py-2 rounded-xl text-sm font-semibold text-slate-200 hover:bg-navy-700 hover:text-white transition-all flex items-center gap-1.5">
+            <span>Matriks Kesopanan</span>
+          </button>
+          <button data-nav="quiz" onclick="navigateTo('quiz')" class="nav-btn px-3 py-2 rounded-xl text-sm font-semibold text-slate-200 hover:bg-navy-700 hover:text-white transition-all flex items-center gap-1.5">
+            <span>Kuis & Penutup</span>
+          </button>
+        </nav>
+
+        <!-- Quick Global Search Trigger on Mobile/Tablet -->
+        <div class="flex items-center gap-2">
+          <button onclick="openQuickSearchDrawer()" class="p-2.5 rounded-xl bg-navy-700 hover:bg-navy-600 text-teal-300 border border-navy-600 transition flex items-center gap-1.5 text-sm font-medium" title="Pencarian Cepat Ungkapan">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z" />
+            </svg>
+            <span class="hidden sm:inline text-white">Cari</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mobile Bottom-of-Header Horizontal Pill Bar (Touch-Friendly) -->
+    <div class="md:hidden bg-navy-900/90 border-t border-navy-700 px-2 py-2 overflow-x-auto flex items-center gap-1.5 no-scrollbar">
+      <button data-nav="home" onclick="navigateTo('home')" class="nav-btn shrink-0 px-3 py-2 rounded-lg text-xs font-semibold bg-teal-600 text-white">
+        1. Beranda
+      </button>
+      <button data-nav="frequency" onclick="navigateTo('frequency')" class="nav-btn shrink-0 px-3 py-2 rounded-lg text-xs font-semibold text-slate-300 hover:bg-navy-700">
+        2. Frekuensi
+      </button>
+      <button data-nav="context" onclick="navigateTo('context')" class="nav-btn shrink-0 px-3 py-2 rounded-lg text-xs font-semibold text-slate-300 hover:bg-navy-700">
+        3. Peta Konteks
+      </button>
+      <button data-nav="formality" onclick="navigateTo('formality')" class="nav-btn shrink-0 px-3 py-2 rounded-lg text-xs font-semibold text-slate-300 hover:bg-navy-700">
+        4. Kesopanan
+      </button>
+      <button data-nav="quiz" onclick="navigateTo('quiz')" class="nav-btn shrink-0 px-3 py-2 rounded-lg text-xs font-semibold text-slate-300 hover:bg-navy-700">
+        5. Kuis & Penutup
+      </button>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT CONTAINER -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 md:py-8">
+
+    <!-- ========================================================= -->
+    <!-- HALAMAN 1: BERANDA / DASHBOARD UTAMA                      -->
+    <!-- ========================================================= -->
+    <section id="page-home" class="page-section space-y-8">
+      <!-- Hero Banner -->
+      <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-navy-800 via-navy-700 to-teal-700 text-white p-6 sm:p-10 shadow-xl">
+        <div class="absolute -right-16 -top-16 w-64 h-64 rounded-full bg-teal-500/20 blur-2xl pointer-events-none"></div>
+        <div class="absolute -left-16 -bottom-16 w-64 h-64 rounded-full bg-accent-500/20 blur-2xl pointer-events-none"></div>
+
+        <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <div class="lg:col-span-8 space-y-4">
+            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/15 backdrop-blur-sm text-teal-200 text-xs sm:text-sm font-semibold border border-white/20">
+              <span class="w-2 h-2 rounded-full bg-accent-500 animate-ping"></span>
+              <span>Media Visualisasi Data Bahasa Inggris • SMKN 3 Bone</span>
+            </div>
+            <h1 class="text-2xl sm:text-4xl lg:text-5xl font-extrabold leading-tight tracking-tight">
+              Explore &amp; Master English Daily Expressions through Interactive Data Visualization!
+            </h1>
+            <p class="text-slate-200 text-base sm:text-lg max-w-2xl leading-relaxed">
+              Tidak perlu lagi bingung menghafal daftar kosakata yang panjang dan abstrak. Pelajari ungkapan bahasa Inggris sehari-hari berdasarkan <strong>tingkat keseringan (frekuensi)</strong>, <strong>lokasi situasi</strong>, dan <strong>tingkat kesopanan</strong> dalam satu pandangan interaktif!
+            </p>
+            <div class="pt-2 flex flex-wrap gap-3">
+              <button onclick="navigateTo('frequency')" class="px-6 py-3.5 rounded-2xl bg-accent-500 hover:bg-accent-600 text-white font-bold text-base shadow-lg shadow-orange-900/30 transition transform hover:-translate-y-0.5 flex items-center gap-2">
+                <span>Mulai Eksplorasi Grafik</span>
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+                </svg>
+              </button>
+              <button onclick="navigateTo('quiz')" class="px-6 py-3.5 rounded-2xl bg-white/15 hover:bg-white/25 text-white font-semibold text-base border border-white/30 backdrop-blur-sm transition flex items-center gap-2">
+                <span>Uji Pemahaman (Kuis)</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Ringkasan Statistik Cepat Card -->
+          <div class="lg:col-span-4 bg-white/10 backdrop-blur-md rounded-2xl p-5 sm:p-6 border border-white/20 space-y-4">
+            <h2 class="text-sm font-bold uppercase tracking-wider text-teal-200">Ringkasan Dataset Kurasi</h2>
+            <div class="grid grid-cols-2 gap-3">
+              <div class="bg-navy-900/60 rounded-xl p-3.5 border border-white/10">
+                <p class="text-2xl sm:text-3xl font-extrabold text-white" id="stat-total-expr">28</p>
+                <p class="text-xs sm:text-sm text-slate-300 mt-0.5">Ungkapan Terkurasi</p>
+              </div>
+              <div class="bg-navy-900/60 rounded-xl p-3.5 border border-white/10">
+                <p class="text-2xl sm:text-3xl font-extrabold text-teal-400">3</p>
+                <p class="text-xs sm:text-sm text-slate-300 mt-0.5">Konteks Lokasi Utama</p>
+              </div>
+              <div class="bg-navy-900/60 rounded-xl p-3.5 border border-white/10">
+                <p class="text-2xl sm:text-3xl font-extrabold text-accent-500">1–10</p>
+                <p class="text-xs sm:text-sm text-slate-300 mt-0.5">Skala Kesopanan</p>
+              </div>
+              <div class="bg-navy-900/60 rounded-xl p-3.5 border border-white/10">
+                <p class="text-2xl sm:text-3xl font-extrabold text-emerald-400">Audio</p>
+                <p class="text-xs sm:text-sm text-slate-300 mt-0.5">Pelafalan Interaktif</p>
+              </div>
+            </div>
+            <p class="text-xs text-slate-300 leading-relaxed">
+              *Klik batang grafik, irisan diagram, atau kartu ungkapan di halaman mana pun untuk mendengar pelafalan &amp; melihat contoh dialog.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4 Kartu Menu Navigasi Utama (Sesuai Storyboard LK-2 Halaman 1) -->
+      <div>
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-5 gap-2">
+          <div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-navy-800">Pilih Modul Visualisasi Data</h2>
+            <p class="text-sm sm:text-base text-slate-600">Ikuti alur belajar dari nomor 1 hingga 4 untuk menguasai penggunaan ungkapan secara menyeluruh.</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          <!-- Card 1: Dashboard Frekuensi -->
+          <button onclick="navigateTo('frequency')" class="group text-left bg-white rounded-2xl p-6 shadow-sm hover:shadow-xl border border-slate-200 hover:border-teal-500 transition-all flex flex-col justify-between">
+            <div>
+              <div class="w-12 h-12 rounded-2xl bg-navy-800 text-teal-400 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+                <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                </svg>
+              </div>
+              <span class="inline-block text-xs font-bold uppercase tracking-wider text-teal-600 mb-1">Langkah 01 • Bar Chart</span>
+              <h3 class="text-lg font-bold text-navy-800 group-hover:text-teal-600 transition-colors">Dashboard Frekuensi Ungkapan</h3>
+              <p class="text-sm text-slate-600 mt-2 leading-relaxed">
+                Temukan ungkapan mana yang paling sering dipakai dalam percakapan sehari-hari agar tahu prioritas utama yang perlu dikuasai.
+              </p>
+            </div>
+            <div class="mt-5 pt-4 border-t border-slate-100 flex items-center justify-between text-sm font-bold text-navy-800 group-hover:text-teal-600">
+              <span>Buka Grafik Batang</span>
+              <span>&rarr;</span>
+            </div>
+          </button>
+
+          <!-- Card 2: Peta Konteks Situasi -->
+          <button onclick="navigateTo('context')" class="group text-left bg-white rounded-2xl p-6 shadow-sm hover:shadow-xl border border-slate-200 hover:border-teal-500 transition-all flex flex-col justify-between">
+            <div>
+              <div class="w-12 h-12 rounded-2xl bg-teal-600 text-white flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+                <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M11 3.055A9.001 9.001 0 1020.945 13H11V3.055z" />
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M20.488 9H15V3.512A9.025 9.025 0 0120.488 9z" />
+                </svg>
+              </div>
+              <span class="inline-block text-xs font-bold uppercase tracking-wider text-teal-600 mb-1">Langkah 02 • Pie Chart</span>
+              <h3 class="text-lg font-bold text-navy-800 group-hover:text-teal-600 transition-colors">Peta Konteks Situasi</h3>
+              <p class="text-sm text-slate-600 mt-2 leading-relaxed">
+                Petakan ungkapan berdasarkan tempat percakapan: <strong>School</strong> (Sekolah), <strong>Home</strong> (Rumah), dan <strong>Public Places</strong> (Kantin/Umum).
+              </p>
+            </div>
+            <div class="mt-5 pt-4 border-t border-slate-100 flex items-center justify-between text-sm font-bold text-navy-800 group-hover:text-teal-600">
+              <span>Buka Peta Konteks</span>
+              <span>&rarr;</span>
+            </div>
+          </button>
+
+          <!-- Card 3: Matriks Tingkat Kesopanan -->
+          <button onclick="navigateTo('formality')" class="group text-left bg-white rounded-2xl p-6 shadow-sm hover:shadow-xl border border-slate-200 hover:border-accent-500 transition-all flex flex-col justify-between">
+            <div>
+              <div class="w-12 h-12 rounded-2xl bg-accent-500 text-white flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+                <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M7 12l3-3 3 3 4-4M8 21l4-4 4 4M3 4h18M4 4h16v12a1 1 0 01-1 1H5a1 1 0 01-1-1V4z" />
+                </svg>
+              </div>
+              <span class="inline-block text-xs font-bold uppercase tracking-wider text-accent-600 mb-1">Langkah 03 • Scatter Matrix</span>
+              <h3 class="text-lg font-bold text-navy-800 group-hover:text-accent-600 transition-colors">Matriks Tingkat Kesopanan</h3>
+              <p class="text-sm text-slate-600 mt-2 leading-relaxed">
+                Bandingkan ungkapan santai (<em>Informal</em>) vs sopan (<em>Formal</em>) yang bermakna sama agar tidak salah bicara ke guru atau teman.
+              </p>
+            </div>
+            <div class="mt-5 pt-4 border-t border-slate-100 flex items-center justify-between text-sm font-bold text-navy-800 group-hover:text-accent-600">
+              <span>Buka Matriks 2 Sumbu</span>
+              <span>&rarr;</span>
+            </div>
+          </button>
+
+          <!-- Card 4: Kuis Simulasi & Penutup -->
+          <button onclick="navigateTo('quiz')" class="group text-left bg-white rounded-2xl p-6 shadow-sm hover:shadow-xl border border-slate-200 hover:border-navy-800 transition-all flex flex-col justify-between">
+            <div>
+              <div class="w-12 h-12 rounded-2xl bg-emerald-600 text-white flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+                <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+              </div>
+              <span class="inline-block text-xs font-bold uppercase tracking-wider text-emerald-600 mb-1">Langkah 04 • Evaluasi</span>
+              <h3 class="text-lg font-bold text-navy-800 group-hover:text-emerald-700 transition-colors">Kuis Simulasi &amp; Penutup</h3>
+              <p class="text-sm text-slate-600 mt-2 leading-relaxed">
+                Latih ketepatan memilih ungkapan pada skenario dialog nyata dengan target skor minimal <strong>80%</strong> serta lihat rangkuman materi.
+              </p>
+            </div>
+            <div class="mt-5 pt-4 border-t border-slate-100 flex items-center justify-between text-sm font-bold text-navy-800 group-hover:text-emerald-700">
+              <span>Mulai Kuis Simulasi</span>
+              <span>&rarr;</span>
+            </div>
+          </button>
+        </div>
+      </div>
+
+      <!-- Panduan Singkat Penggunaan (Alur Penggunaan dari LK-2 No. 2) -->
+      <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm">
+        <div class="flex items-center gap-3 mb-4">
+          <div class="w-9 h-9 rounded-xl bg-teal-50 text-teal-600 flex items-center justify-center font-bold">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+          </div>
+          <div>
+            <h2 class="text-lg sm:text-xl font-bold text-navy-800">Panduan Singkat Penggunaan Dashboard</h2>
+            <p class="text-sm text-slate-500">Cara efektif membaca visualisasi data untuk meningkatkan keterampilan speaking &amp; dialog.</p>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-4 text-sm">
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-100">
+            <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-navy-800 text-white text-xs font-bold mb-2">1</span>
+            <p class="font-semibold text-navy-800">Amati Prioritas Frekuensi</p>
+            <p class="text-slate-600 mt-1">Lihat batang tertinggi pada grafik frekuensi untuk mengetahui ungkapan wajib dalam komunikasi harian.</p>
+          </div>
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-100">
+            <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-teal-600 text-white text-xs font-bold mb-2">2</span>
+            <p class="font-semibold text-navy-800">Saring Lokasi Konteks</p>
+            <p class="text-slate-600 mt-1">Klik irisan diagram lingkaran (School, Home, Public Places) untuk menyesuaikan dengan tempat percakapan.</p>
+          </div>
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-100">
+            <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-accent-500 text-white text-xs font-bold mb-2">3</span>
+            <p class="font-semibold text-navy-800">Cek Kesopanan &amp; Audio</p>
+            <p class="text-slate-600 mt-1">Gunakan Matriks Kesopanan dan klik ungkapan apa pun untuk mendengar pelafalan Inggris yang tepat.</p>
+          </div>
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-100">
+            <span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-emerald-600 text-white text-xs font-bold mb-2">4</span>
+            <p class="font-semibold text-navy-800">Uji Simulasi Dialog</p>
+            <p class="text-slate-600 mt-1">Selesaikan kuis skenario di halaman akhir untuk memastikan ketepatan pemilihan ungkapan &ge; 80%.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- HALAMAN 2: DASHBOARD FREKUENSI UNGKAPAN                   -->
+    <!-- ========================================================= -->
+    <section id="page-frequency" class="page-section hidden space-y-6">
+      <!-- Section Header -->
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-teal-600">Visualisasi 1 • Analisis Frekuensi</span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-navy-800 mt-1">Top Most Used Expressions in Daily Conversation</h2>
+          <p class="text-sm sm:text-base text-slate-600 mt-1">
+            Grafik batang di bawah menampilkan persentase frekuensi penggunaan ungkapan sehari-hari. <strong>Klik batang grafik</strong> atau kartu di bawah untuk mendengar audio &amp; contoh dialog.
+          </p>
+        </div>
+        <div class="flex flex-wrap gap-2 shrink-0">
+          <button onclick="navigateTo('home')" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-navy-800 font-semibold text-sm transition">
+            &larr; Beranda
+          </button>
+          <button onclick="navigateTo('context')" class="px-4 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-semibold text-sm transition shadow-sm">
+            Peta Konteks &rarr;
+          </button>
+        </div>
+      </div>
+
+      <!-- Filter Kategori & Pencarian Cepat Real-Time -->
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <!-- Category Filter Pills -->
+          <div class="flex flex-wrap items-center gap-2" id="freq-category-filters">
+            <button data-cat="All" onclick="setFreqCategory('All')" class="freq-cat-btn px-3.5 py-2 rounded-xl text-sm font-semibold bg-navy-800 text-white transition">
+              Semua Kategori
+            </button>
+            <button data-cat="Greetings" onclick="setFreqCategory('Greetings')" class="freq-cat-btn px-3.5 py-2 rounded-xl text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+              Salam (Greetings)
+            </button>
+            <button data-cat="Requesting" onclick="setFreqCategory('Requesting')" class="freq-cat-btn px-3.5 py-2 rounded-xl text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+              Meminta Tolong (Requesting)
+            </button>
+            <button data-cat="Gratitude" onclick="setFreqCategory('Gratitude')" class="freq-cat-btn px-3.5 py-2 rounded-xl text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+              Terima Kasih (Gratitude)
+            </button>
+            <button data-cat="Apologizing" onclick="setFreqCategory('Apologizing')" class="freq-cat-btn px-3.5 py-2 rounded-xl text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+              Permintaan Maaf (Apologizing)
+            </button>
+            <button data-cat="Agreement" onclick="setFreqCategory('Agreement')" class="freq-cat-btn px-3.5 py-2 rounded-xl text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+              Setuju &amp; Pendapat (Agreement)
+            </button>
+          </div>
+
+          <!-- Real-Time Search Input -->
+          <div class="relative w-full lg:w-72">
+            <input type="text" id="freq-search-input" oninput="handleFreqSearch(this.value)" placeholder="Cari ungkapan atau arti..." class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500" />
+            <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z" />
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bar Chart + Legenda Data Grid -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Interactive Bar Chart Canvas -->
+        <div class="lg:col-span-8 bg-white p-5 sm:p-6 rounded-2xl border border-slate-200 shadow-sm">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="font-bold text-navy-800 text-base sm:text-lg">Grafik Batang Frekuensi Penggunaan (%)</h3>
+            <span class="text-xs font-medium px-2.5 py-1 rounded-lg bg-teal-50 text-teal-700 border border-teal-200">
+              Klik batang untuk Pop-up Detail
+            </span>
+          </div>
+          <div class="chart-wrapper h-80 sm:h-96">
+            <canvas id="frequencyBarChart"></canvas>
+          </div>
+        </div>
+
+        <!-- Legenda Data & Insight Box -->
+        <div class="lg:col-span-4 space-y-5">
+          <div class="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+            <h3 class="font-bold text-navy-800 text-base sm:text-lg border-b border-slate-100 pb-3">Legenda Tingkat Frekuensi</h3>
+            <div class="space-y-3 text-sm">
+              <div class="flex items-start gap-3">
+                <span class="w-4 h-4 rounded mt-0.5 shrink-0 bg-[#0F294A]"></span>
+                <div>
+                  <p class="font-bold text-navy-800">Sangat Tinggi (85% – 100%)</p>
+                  <p class="text-slate-600 text-xs">Ungkapan inti yang muncul hampir di setiap interaksi percakapan harian.</p>
+                </div>
+              </div>
+              <div class="flex items-start gap-3">
+                <span class="w-4 h-4 rounded mt-0.5 shrink-0 bg-[#14B8A6]"></span>
+                <div>
+                  <p class="font-bold text-navy-800">Tinggi (70% – 84%)</p>
+                  <p class="text-slate-600 text-xs">Sering digunakan di sekolah, ruang kerja/praktik SMK, dan pergaulan.</p>
+                </div>
+              </div>
+              <div class="flex items-start gap-3">
+                <span class="w-4 h-4 rounded mt-0.5 shrink-0 bg-[#F97316]"></span>
+                <div>
+                  <p class="font-bold text-navy-800">Menengah / Situasional (&lt; 70%)</p>
+                  <p class="text-slate-600 text-xs">Digunakan pada momen spesifik atau situasi lebih formal/ekspresif.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-gradient-to-br from-navy-800 to-navy-700 text-white p-5 sm:p-6 rounded-2xl shadow-sm space-y-2">
+            <span class="text-xs font-bold uppercase tracking-wider text-teal-300">Data Insight</span>
+            <h4 class="font-bold text-lg" id="freq-insight-title">Prioritas Kosakata Harian</h4>
+            <p class="text-sm text-slate-200 leading-relaxed" id="freq-insight-desc">
+              Ungkapan salam dan terima kasih mendominasi 3 posisi teratas (&gt;90%). Menguasai 10 ungkapan teratas sudah mencakup lebih dari 65% interaksi dasar di sekolah!
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Interactive Expression Cards List (Filtered) -->
+      <div>
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="font-bold text-navy-800 text-lg">Daftar Ungkapan Terfilter (<span id="freq-count-label">0</span>)</h3>
+          <span class="text-xs text-slate-500">Klik kartu untuk contoh kalimat &amp; audio</span>
+        </div>
+        <div id="freq-cards-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- HALAMAN 3: PETA KONTEKS SITUASI (CONTEXT MAPPING)         -->
+    <!-- ========================================================= -->
+    <section id="page-context" class="page-section hidden space-y-6">
+      <!-- Header -->
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-teal-600">Visualisasi 2 • Pemetaan Lokasi &amp; Situasi</span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-navy-800 mt-1">Context Distribution (Peta Konteks Situasi)</h2>
+          <p class="text-sm sm:text-base text-slate-600 mt-1">
+            Klik pada irisan diagram lingkaran (<strong>School</strong>, <strong>Home</strong>, atau <strong>Public Places</strong>) untuk menyaring ungkapan yang tepat digunakan di lokasi tersebut.
+          </p>
+        </div>
+        <div class="flex flex-wrap gap-2 shrink-0">
+          <button onclick="navigateTo('home')" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-navy-800 font-semibold text-sm transition">
+            &larr; Beranda
+          </button>
+          <button onclick="navigateTo('formality')" class="px-4 py-2.5 rounded-xl bg-accent-500 hover:bg-accent-600 text-white font-semibold text-sm transition shadow-sm">
+            Matriks Kesopanan &rarr;
+          </button>
+        </div>
+      </div>
+
+      <!-- Pie Chart + Location Selector & Details -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- Pie/Donut Chart Card -->
+        <div class="lg:col-span-5 bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="font-bold text-navy-800 text-lg">Distribusi Konteks Lokasi</h3>
+            <span class="text-xs font-semibold text-slate-500">Klik irisan grafik</span>
+          </div>
+          <div class="chart-wrapper h-72 sm:h-80 flex items-center justify-center">
+            <canvas id="contextPieChart"></canvas>
+          </div>
+          <!-- Location Filter Buttons -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2">
+            <button data-ctx="All" onclick="setContextFilter('All')" class="ctx-btn px-3 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-navy-800 text-white transition">
+              Semua (28)
+            </button>
+            <button data-ctx="School" onclick="setContextFilter('School')" class="ctx-btn px-3 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+              School
+            </button>
+            <button data-ctx="Home" onclick="setContextFilter('Home')" class="ctx-btn px-3 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+              Home
+            </button>
+            <button data-ctx="Public Places" onclick="setContextFilter('Public Places')" class="ctx-btn px-3 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+              Public
+            </button>
+          </div>
+        </div>
+
+        <!-- Filtered Location Expressions Panel -->
+        <div class="lg:col-span-7 space-y-4">
+          <!-- Active Context Banner -->
+          <div id="context-banner" class="p-5 rounded-2xl bg-navy-800 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-teal-300" id="ctx-banner-tag">Semua Area Situasi</span>
+              <h3 class="text-xl font-extrabold mt-0.5" id="ctx-banner-title">Seluruh Konteks Percakapan (28 Ungkapan)</h3>
+              <p class="text-sm text-slate-300 mt-1" id="ctx-banner-desc">
+                Menampilkan gabungan ungkapan di lingkungan sekolah, rumah, dan ruang publik seperti kantin atau toko.
+              </p>
+            </div>
+          </div>
+
+          <!-- Context Cards List -->
+          <div id="context-cards-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- HALAMAN 4: MATRIKS TINGKAT KESOPANAN (FORMALITY MATRIX)   -->
+    <!-- ========================================================= -->
+    <section id="page-formality" class="page-section hidden space-y-6">
+      <!-- Header -->
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-accent-600">Visualisasi 3 • Analisis Register Bahasa</span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-navy-800 mt-1">Matriks Tingkat Kesopanan (Formality Matrix)</h2>
+          <p class="text-sm sm:text-base text-slate-600 mt-1">
+            Pemetaan 2 sumbu: <strong>Sumbu X</strong> menunjukkan tingkat kesopanan (1 = Sangat Santai/Informal, 10 = Sangat Resmi/Formal), dan <strong>Sumbu Y</strong> menunjukkan frekuensi penggunaan (%).
+          </p>
+        </div>
+        <div class="flex flex-wrap gap-2 shrink-0">
+          <button onclick="navigateTo('home')" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-navy-800 font-semibold text-sm transition">
+            &larr; Beranda
+          </button>
+          <button onclick="navigateTo('quiz')" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm transition shadow-sm">
+            Kuis Simulasi &rarr;
+          </button>
+        </div>
+      </div>
+
+      <!-- Scatter Plot Container -->
+      <div class="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h3 class="font-bold text-navy-800 text-lg">Scatter Plot: Kesopanan (X) vs Frekuensi (Y)</h3>
+            <p class="text-xs sm:text-sm text-slate-500">Klik titik mana saja pada grafik untuk membuka Pop-up Detail &amp; Audio Pelafalan.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-3 text-xs font-semibold">
+            <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-accent-500"></span> Informal (1–3)</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-teal-500"></span> Neutral (4–7)</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-navy-800"></span> Formal (8–10)</span>
+          </div>
+        </div>
+        <div class="chart-wrapper h-80 sm:h-96">
+          <canvas id="formalityScatterChart"></canvas>
+        </div>
+      </div>
+
+      <!-- Tabel Perbandingan Pasangan Ungkapan Informal vs Formal (Sesuai Storyboard LK-2 No. 4) -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="p-5 sm:p-6 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h3 class="font-bold text-navy-800 text-lg">Tabel Perbandingan Makna Setara (Informal vs Formal)</h3>
+            <p class="text-sm text-slate-600">Bandingkan cara penyampaian yang sama kepada teman sebaya vs kepada guru/tamu resmi. Klik ungkapan untuk mendengar audio!</p>
+          </div>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-50 text-navy-800 text-xs sm:text-sm uppercase tracking-wider border-b border-slate-200">
+                <th class="py-3.5 px-4 font-bold">Situasi / Makna</th>
+                <th class="py-3.5 px-4 font-bold text-accent-600">Informal (Teman Sebaya)</th>
+                <th class="py-3.5 px-4 font-bold text-teal-700">Neutral (Umum)</th>
+                <th class="py-3.5 px-4 font-bold text-navy-800">Formal (Guru / Resmi)</th>
+              </tr>
+            </thead>
+            <tbody id="formality-comparison-tbody" class="divide-y divide-slate-100 text-sm">
+              <!-- Populated dynamically via JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- HALAMAN 5: HALAMAN PENUTUP & LATIHAN INTERAKTIF (KUIS)    -->
+    <!-- ========================================================= -->
+    <section id="page-quiz" class="page-section hidden space-y-8">
+      <!-- Header -->
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-emerald-600">Evaluasi &amp; Penutup • Target Keberhasilan &ge; 80%</span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-navy-800 mt-1">Simulasi Dialog &amp; Evaluasi Mandiri</h2>
+          <p class="text-sm sm:text-base text-slate-600 mt-1">
+            Pilih ungkapan bahasa Inggris yang paling tepat sesuai konteks lokasi (School, Home, Public) dan tingkat kesopanan lawan bicara.
+          </p>
+        </div>
+        <button onclick="navigateTo('home')" class="px-4 py-2.5 rounded-xl bg-navy-800 hover:bg-navy-700 text-white font-semibold text-sm transition shrink-0 self-start md:self-auto">
+          &larr; Kembali ke Beranda
+        </button>
+      </div>
+
+      <!-- Interactive Quiz Container -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-8 bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm" id="quiz-box">
+          <!-- Quiz Progress Header -->
+          <div class="flex items-center justify-between mb-4">
+            <span class="text-sm font-bold text-teal-700" id="quiz-progress-text">Pertanyaan 1 dari 8</span>
+            <span class="text-xs font-semibold px-3 py-1 rounded-full bg-slate-100 text-navy-800" id="quiz-score-badge">Skor Sementara: 0</span>
+          </div>
+          <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden mb-6">
+            <div id="quiz-progress-bar" class="h-full bg-teal-500 transition-all duration-300" style="width: 12.5%"></div>
+          </div>
+
+          <!-- Question Content -->
+          <div id="quiz-question-area" class="space-y-5">
+            <div class="flex flex-wrap gap-2">
+              <span id="quiz-context-pill" class="px-3 py-1 rounded-lg text-xs font-bold bg-navy-800 text-white">Konteks: School</span>
+              <span id="quiz-register-pill" class="px-3 py-1 rounded-lg text-xs font-bold bg-accent-500/15 text-accent-600">Target: Formal</span>
+            </div>
+            <h3 id="quiz-scenario-text" class="text-lg sm:text-xl font-bold text-navy-800 leading-relaxed">
+              Memuat soal simulasi...
+            </h3>
+
+            <!-- Answer Options -->
+            <div id="quiz-options-list" class="space-y-3 pt-1"></div>
+
+            <!-- Immediate Feedback Box -->
+            <div id="quiz-feedback-box" class="hidden p-4 rounded-xl border text-sm space-y-2"></div>
+
+            <!-- Next Button -->
+            <div class="pt-3 flex justify-end">
+              <button id="quiz-next-btn" onclick="nextQuizQuestion()" class="hidden px-6 py-3 rounded-xl bg-navy-800 hover:bg-navy-700 text-white font-bold text-sm transition shadow">
+                Pertanyaan Berikutnya &rarr;
+              </button>
+            </div>
+          </div>
+
+          <!-- Final Result Screen (Hidden initially) -->
+          <div id="quiz-result-area" class="hidden text-center py-6 space-y-5">
+            <div id="quiz-result-icon" class="w-20 h-20 mx-auto rounded-full flex items-center justify-center text-white text-3xl font-extrabold shadow-lg bg-emerald-500">
+              88%
+            </div>
+            <div class="space-y-2">
+              <h3 id="quiz-result-title" class="text-2xl font-extrabold text-navy-800">Luar Biasa! Target Tercapai</h3>
+              <p id="quiz-result-desc" class="text-slate-600 max-w-lg mx-auto text-sm sm:text-base">
+                Anda berhasil mencapai indikator keberhasilan pembelajaran (&ge; 80%) dalam memilih ungkapan bahasa Inggris sesuai konteks dan kesopanan.
+              </p>
+            </div>
+            <div class="flex flex-wrap justify-center gap-3 pt-2">
+              <button onclick="restartQuiz()" class="px-6 py-3 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-sm transition shadow">
+                Ulangi Simulasi Kuis
+              </button>
+              <button onclick="navigateTo('home')" class="px-6 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-navy-800 font-bold text-sm transition">
+                Kembali ke Beranda
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Rangkuman Pembelajaran & Kredit Pengembang (Sesuai LK-2 Halaman 5) -->
+        <div class="lg:col-span-4 space-y-6">
+          <!-- Rangkuman Visual -->
+          <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+            <h3 class="font-bold text-navy-800 text-lg border-b border-slate-100 pb-3">Rangkuman Visual Pembelajaran</h3>
+            <ul class="space-y-3 text-sm text-slate-700">
+              <li class="flex items-start gap-2.5">
+                <span class="w-5 h-5 rounded-full bg-teal-100 text-teal-700 flex items-center justify-center font-bold text-xs shrink-0 mt-0.5">&#10003;</span>
+                <span><strong>Frekuensi Tinggi:</strong> Mulailah dari ungkapan dengan frekuensi &gt;85% seperti <em>"How's it going?"</em>, <em>"Excuse me"</em>, dan <em>"I really appreciate it"</em>.</span>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <span class="w-5 h-5 rounded-full bg-teal-100 text-teal-700 flex items-center justify-center font-bold text-xs shrink-0 mt-0.5">&#10003;</span>
+                <span><strong>Sesuai Tempat:</strong> Gunakan ungkapan terstruktur di <em>School</em> (kelas/praktik), santai di <em>Home</em>, dan jelas di <em>Public Places</em>.</span>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <span class="w-5 h-5 rounded-full bg-teal-100 text-teal-700 flex items-center justify-center font-bold text-xs shrink-0 mt-0.5">&#10003;</span>
+                <span><strong>Register Kesopanan:</strong> Sesuaikan tingkat formalitas (1–10) dengan lawan bicara untuk membangun komunikasi yang santun dan profesional.</span>
+              </li>
+            </ul>
+          </div>
+
+          <!-- Infobox Kredit Pengembang (Identitas LK-2) -->
+          <div class="bg-gradient-to-br from-navy-900 to-navy-800 text-white p-6 rounded-2xl shadow-md space-y-4 border border-navy-700">
+            <div class="flex items-center gap-3">
+              <div class="w-12 h-12 rounded-2xl bg-teal-500 flex items-center justify-center font-extrabold text-xl text-navy-900 shrink-0">
+                AN
+              </div>
+              <div>
+                <span class="text-xs font-semibold uppercase tracking-wider text-teal-300">Pengembang Karya Digital</span>
+                <h4 class="font-bold text-base sm:text-lg">AULIA NILAWATI, S.Pd</h4>
+                <p class="text-xs text-slate-300">Guru Bahasa Inggris — SMKN 3 BONE</p>
+              </div>
+            </div>
+            <div class="text-xs text-slate-300 space-y-1.5 pt-2 border-t border-white/10">
+              <p><strong class="text-white">Judul Karya:</strong> Daily Expressions In English</p>
+              <p><strong class="text-white">Jenis Karya:</strong> Visualisasi Data Interaktif</p>
+              <p><strong class="text-white">Sasaran:</strong> Peserta Didik SMK &amp; Guru Bahasa Inggris</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="bg-white border-t border-slate-200 mt-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs sm:text-sm text-slate-500">
+      <p class="font-medium text-navy-800">
+        &copy; 2026 <strong>Daily Expressions In English</strong> — Aulia Nilawati, S.Pd (SMKN 3 Bone).
+      </p>
+      <p>Visualisasi Data Pembelajaran Bahasa Inggris Interaktif • Mobile-First &amp; Web Speech Audio</p>
+    </div>
+  </footer>
+
+  <!-- ========================================================= -->
+  <!-- MODAL POP-UP DETAIL UNGKAPAN & AUDIO PELAFALAN            -->
+  <!-- ========================================================= -->
+  <div id="expression-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-navy-900/70 backdrop-blur-sm p-4" role="dialog" aria-modal="true" aria-labelledby="modal-expression-title">
+    <div class="bg-white rounded-3xl max-w-lg w-full shadow-2xl border border-slate-200 overflow-hidden animate-[fadeIn_0.2s_ease-out]">
+      <!-- Modal Top Header -->
+      <div class="bg-navy-800 text-white px-6 py-5 flex items-start justify-between gap-4">
+        <div>
+          <div class="flex flex-wrap items-center gap-2 mb-2">
+            <span id="modal-category-badge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-teal-500/20 text-teal-300 border border-teal-400/30">Greetings</span>
+            <span id="modal-context-badge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-white/15 text-white">School</span>
+            <span id="modal-formality-badge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-accent-500 text-white">Formal (9/10)</span>
+          </div>
+          <h3 id="modal-expression-title" class="text-xl sm:text-2xl font-extrabold tracking-tight">"Good morning, Ma'am. May I ask a question?"</h3>
+          <p id="modal-expression-meaning" class="text-sm text-teal-200 mt-1 font-medium">Selamat pagi, Bu. Bolehkah saya bertanya?</p>
+        </div>
+        <button onclick="closeExpressionModal()" class="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white transition" aria-label="Tutup Pop-up">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Modal Body -->
+      <div class="p-6 space-y-5">
+        <!-- Audio Pronunciation Player Box -->
+        <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <button id="modal-play-audio-btn" onclick="speakCurrentExpression(1.0)" class="relative w-12 h-12 rounded-full bg-accent-500 hover:bg-accent-600 text-white flex items-center justify-center shadow-md transition shrink-0" title="Putar Pelafalan Normal">
+              <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M8 5v14l11-7z" />
+              </svg>
+            </button>
+            <div>
+              <p class="text-sm font-bold text-navy-800">Audio Pelafalan (English)</p>
+              <p class="text-xs text-slate-500" id="modal-phonetic-hint">Klik tombol putar untuk mendengar pengucapan</p>
+            </div>
+          </div>
+          <button onclick="speakCurrentExpression(0.7)" class="px-3.5 py-2 rounded-xl bg-white hover:bg-slate-100 border border-slate-300 text-xs font-bold text-navy-800 transition self-start sm:self-auto">
+            0.7x Lambat
+          </button>
+        </div>
+
+        <!-- Metrics Bar -->
+        <div class="grid grid-cols-2 gap-3">
+          <div class="p-3.5 rounded-xl bg-teal-50/70 border border-teal-100">
+            <p class="text-xs font-semibold text-teal-800">Frekuensi Penggunaan</p>
+            <p class="text-xl font-extrabold text-teal-700 mt-0.5" id="modal-freq-value">92%</p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-orange-50/70 border border-orange-100">
+            <p class="text-xs font-semibold text-orange-800">Skor Kesopanan</p>
+            <p class="text-xl font-extrabold text-accent-600 mt-0.5" id="modal-formality-score">9 / 10</p>
+          </div>
+        </div>
+
+        <!-- Example Dialogue Box -->
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Contoh Penggunaan dalam Dialog</span>
+            <button onclick="speakDialogueExample()" class="text-xs font-bold text-teal-600 hover:text-teal-700 flex items-center gap-1">
+              <span>&#128266; Dengar Dialog</span>
+            </button>
+          </div>
+          <div class="p-4 rounded-2xl bg-navy-800/5 border border-navy-800/10 text-sm text-navy-900 leading-relaxed whitespace-pre-line font-medium" id="modal-dialogue-text">
+            Student: "Excuse me, Ma'am. May I ask a question?"
+            Teacher: "Sure, go ahead!"
+          </div>
+        </div>
+
+        <!-- Equivalent Expression Note -->
+        <div class="p-3.5 rounded-xl bg-slate-100 text-xs text-slate-700 flex items-start gap-2">
+          <span class="font-bold text-navy-800 shrink-0">Padanan Setara:</span>
+          <span id="modal-equivalent-text">What's up? (Informal) / How are you doing? (Neutral)</span>
+        </div>
+      </div>
+
+      <!-- Modal Footer -->
+      <div class="px-6 py-4 bg-slate-50 border-t border-slate-200 flex justify-end">
+        <button onclick="closeExpressionModal()" class="px-5 py-2.5 rounded-xl bg-navy-800 hover:bg-navy-700 text-white font-bold text-sm transition">
+          Tutup Detail
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- QUICK SEARCH DRAWER / MODAL (GLOBAL REAL-TIME SEARCH)     -->
+  <!-- ========================================================= -->
+  <div id="quick-search-modal" class="fixed inset-0 z-50 hidden items-start justify-center bg-navy-900/70 backdrop-blur-sm p-4 pt-16 sm:pt-24">
+    <div class="bg-white rounded-3xl max-w-2xl w-full shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="p-4 sm:p-5 border-b border-slate-200 flex items-center gap-3">
+        <svg class="w-5 h-5 text-teal-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z" />
+        </svg>
+        <input type="text" id="global-search-input" oninput="renderGlobalSearchResults(this.value)" placeholder="Ketik ungkapan Inggris, arti Indonesia, atau situasi (misal: kantin, maaf, guru)..." class="w-full text-base focus:outline-none text-navy-900" />
+        <button onclick="closeQuickSearchDrawer()" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700">
+          ESC / Tutup
+        </button>
+      </div>
+      <div id="global-search-results" class="max-h-96 overflow-y-auto divide-y divide-slate-100 p-2">
+        <!-- Results populated dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- JAVASCRIPT DATA, CHARTS, AUDIO & INTERACTION LOGIC        -->
+  <!-- ========================================================= -->
+  <script>
+    // 1. CURATED DATASET (28 Daily Expressions for Vocational High School / SMK Students)
+    const EXPRESSIONS_DATA = [
+      {
+        id: 1,
+        expression: "How's it going?",
+        meaning: "Apa kabar? / Bagaimana kabarmu?",
+        category: "Greetings",
+        context: "School",
+        frequency: 95,
+        formality: 3,
+        formalityLabel: "Informal",
+        phonetic: "/haʊz ɪt ˈɡoʊɪŋ/",
+        dialogue: "Rina: \"Hey Budi, how's it going?\"\nBudi: \"Pretty good, thanks! Ready for the English class?\"",
+        equivalent: "Formal: \"How do you do?\" | Neutral: \"How are you today?\""
+      },
+      {
+        id: 2,
+        expression: "Good morning, Sir/Ma'am.",
+        meaning: "Selamat pagi, Pak/Bu.",
+        category: "Greetings",
+        context: "School",
+        frequency: 96,
+        formality: 9,
+        formalityLabel: "Formal",
+        phonetic: "/ɡʊd ˈmɔːrnɪŋ sɜːr/",
+        dialogue: "Student: \"Good morning, Ma'am. Here is my assignment.\"\nTeacher: \"Good morning! Thank you for submitting it on time.\"",
+        equivalent: "Informal: \"Morning!\" / \"Hey there!\""
+      },
+      {
+        id: 3,
+        expression: "Excuse me, may I ask a question?",
+        meaning: "Permisi, bolehkah saya bertanya?",
+        category: "Requesting",
+        context: "School",
+        frequency: 89,
+        formality: 9,
+        formalityLabel: "Formal",
+        phonetic: "/ɪkˈskjuːz mi meɪ aɪ æsk ə ˈkwɛstʃən/",
+        dialogue: "Student: \"Excuse me, may I ask a question about the project?\"\nTeacher: \"Of course, what would you like to know?\"",
+        equivalent: "Informal: \"Quick question!\" / \"Can I ask something?\""
+      },
+      {
+        id: 4,
+        expression: "Could you please repeat that?",
+        meaning: "Bisakah Anda mengulangi hal tersebut?",
+        category: "Requesting",
+        context: "School",
+        frequency: 84,
+        formality: 8,
+        formalityLabel: "Formal",
+        phonetic: "/kʊd juː pliːz rɪˈpiːt ðæt/",
+        dialogue: "Student: \"Sorry, I missed the last part. Could you please repeat that?\"\nTeacher: \"Sure, let me explain it again clearly.\"",
+        equivalent: "Informal: \"Say that again?\" / \"What was that?\""
+      },
+      {
+        id: 5,
+        expression: "Can you give me a hand?",
+        meaning: "Bisakah kamu membantuku sebentar?",
+        category: "Requesting",
+        context: "Home",
+        frequency: 86,
+        formality: 4,
+        formalityLabel: "Neutral",
+        phonetic: "/kæn juː ɡɪv mi ə hænd/",
+        dialogue: "Mother: \"Can you give me a hand with these groceries?\"\nDina: \"Sure, Mom! Let me carry the heavy bag.\"",
+        equivalent: "Formal: \"Would you mind assisting me?\""
+      },
+      {
+        id: 6,
+        expression: "I really appreciate it.",
+        meaning: "Saya sangat menghargainya / Terima kasih banyak.",
+        category: "Gratitude",
+        context: "School",
+        frequency: 91,
+        formality: 7,
+        formalityLabel: "Neutral",
+        phonetic: "/aɪ ˈrɪəli əˈpriːʃieɪt ɪt/",
+        dialogue: "Andi: \"I brought an extra pen for you.\"\nSiti: \"Thank you so much! I really appreciate it.\"",
+        equivalent: "Informal: \"Thanks a bunch!\" | Formal: \"I sincerely appreciate your help.\""
+      },
+      {
+        id: 7,
+        expression: "Thanks a bunch!",
+        meaning: "Makasih banyak ya!",
+        category: "Gratitude",
+        context: "Home",
+        frequency: 82,
+        formality: 2,
+        formalityLabel: "Informal",
+        phonetic: "/θæŋks ə bʌntʃ/",
+        dialogue: "Brother: \"I fixed your bicycle chain.\"\nYou: \"Awesome! Thanks a bunch!\"",
+        equivalent: "Formal: \"Thank you very much for your kindness.\""
+      },
+      {
+        id: 8,
+        expression: "I sincerely apologize for being late.",
+        meaning: "Saya sungguh meminta maaf karena terlambat.",
+        category: "Apologizing",
+        context: "School",
+        frequency: 76,
+        formality: 10,
+        formalityLabel: "Formal",
+        phonetic: "/aɪ sɪnˈsɪərli əˈpɑːlədʒaɪz fɔːr ˈbiːɪŋ leɪt/",
+        dialogue: "Student: \"I sincerely apologize for being late, Sir. My motorcycle had a flat tire.\"\nTeacher: \"I understand. Please take your seat quietly.\"",
+        equivalent: "Informal: \"My bad, I'm late!\" | Neutral: \"Sorry I'm late.\""
+      },
+      {
+        id: 9,
+        expression: "My bad! That was my fault.",
+        meaning: "Maaf ya, salahku! Itu kelalaianku.",
+        category: "Apologizing",
+        context: "Home",
+        frequency: 79,
+        formality: 2,
+        formalityLabel: "Informal",
+        phonetic: "/maɪ bæd ðæt wʌz maɪ fɔːlt/",
+        dialogue: "Sister: \"Hey, you spilled water on my notebook!\"\nYou: \"Oh no, my bad! That was my fault. Let me wipe it.\"",
+        equivalent: "Formal: \"Please accept my apologies for the mistake.\""
+      },
+      {
+        id: 10,
+        expression: "I couldn't agree more.",
+        meaning: "Saya sangat setuju sekali.",
+        category: "Agreement",
+        context: "School",
+        frequency: 78,
+        formality: 7,
+        formalityLabel: "Neutral",
+        phonetic: "/aɪ ˈkʊdnt əˈɡriː mɔːr/",
+        dialogue: "Rafi: \"Practical skills are super important for SMK students.\"\nAulia: \"I couldn't agree more!\"",
+        equivalent: "Informal: \"Totally!\" / \"100% agree!\""
+      },
+      {
+        id: 11,
+        expression: "What's up?",
+        meaning: "Ada apa? / Gimana kabarnya?",
+        category: "Greetings",
+        context: "Public Places",
+        frequency: 93,
+        formality: 2,
+        formalityLabel: "Informal",
+        phonetic: "/wʌts ʌp/",
+        dialogue: "Eko: \"Hey bro, what's up?\"\nFajar: \"Not much, just grabbing lunch at the canteen.\"",
+        equivalent: "Formal: \"How are you doing today?\""
+      },
+      {
+        id: 12,
+        expression: "How much does this cost?",
+        meaning: "Berapa harga barang ini?",
+        category: "Requesting",
+        context: "Public Places",
+        frequency: 90,
+        formality: 6,
+        formalityLabel: "Neutral",
+        phonetic: "/haʊ mʌtʃ dʌz ðɪs kɔːst/",
+        dialogue: "Buyer: \"Excuse me, how much does this notebook cost?\"\nSeller: \"It's fifteen thousand rupiah.\"",
+        equivalent: "Informal: \"How much is this?\" | Formal: \"Could you tell me the price of this item?\""
+      },
+      {
+        id: 13,
+        expression: "I'd like to order..., please.",
+        meaning: "Saya ingin memesan..., tolong.",
+        category: "Requesting",
+        context: "Public Places",
+        frequency: 88,
+        formality: 7,
+        formalityLabel: "Neutral",
+        phonetic: "/aɪd laɪk tuː ˈɔːrdər pliːz/",
+        dialogue: "Student: \"I'd like to order fried rice and iced tea, please.\"\nCanteen Staff: \"Sure, please wait a few minutes.\"",
+        equivalent: "Informal: \"Can I get...?\""
+      },
+      {
+        id: 14,
+        expression: "No worries, it's totally fine.",
+        meaning: "Tidak masalah, santai saja.",
+        category: "Apologizing",
+        context: "Public Places",
+        frequency: 85,
+        formality: 4,
+        formalityLabel: "Neutral",
+        phonetic: "/noʊ ˈwɜːriz ɪts ˈtoʊtəli faɪn/",
+        dialogue: "Stranger: \"Oops, sorry I bumped into your chair.\"\nYou: \"No worries, it's totally fine.\"",
+        equivalent: "Formal: \"Please don't worry about it at all.\""
+      },
+      {
+        id: 15,
+        expression: "Make yourself at home.",
+        meaning: "Anggap saja seperti rumah sendiri.",
+        category: "Greetings",
+        context: "Home",
+        frequency: 74,
+        formality: 6,
+        formalityLabel: "Neutral",
+        phonetic: "/meɪk jɔːrˈsɛlf æt hoʊm/",
+        dialogue: "Host: \"Welcome! Come on in and make yourself at home.\"\nGuest: \"Thank you so much for having me.\"",
+        equivalent: "Informal: \"Just chill and relax!\""
+      },
+      {
+        id: 16,
+        expression: "Could you pass the salt, please?",
+        meaning: "Tolong ambilkan garamnya?",
+        category: "Requesting",
+        context: "Home",
+        frequency: 77,
+        formality: 6,
+        formalityLabel: "Neutral",
+        phonetic: "/kʊd juː pæs ðə sɔːlt pliːz/",
+        dialogue: "Father: \"Could you pass the salt, please?\"\nSon: \"Here you go, Dad.\"",
+        equivalent: "Informal: \"Pass the salt, please.\""
+      },
+      {
+        id: 17,
+        expression: "I'm afraid I have a different opinion.",
+        meaning: "Mohon maaf, saya memiliki pendapat yang berbeda.",
+        category: "Agreement",
+        context: "School",
+        frequency: 68,
+        formality: 9,
+        formalityLabel: "Formal",
+        phonetic: "/aɪm əˈfreɪd aɪ hæv ə ˈdɪfərənt əˈpɪnjən/",
+        dialogue: "Student A: \"I think we should skip the survey.\"\nStudent B: \"I'm afraid I have a different opinion. Data is essential.\"",
+        equivalent: "Informal: \"I don't think so.\" / \"Not really.\""
+      },
+      {
+        id: 18,
+        expression: "That makes total sense.",
+        meaning: "Itu sangat masuk akal.",
+        category: "Agreement",
+        context: "School",
+        frequency: 81,
+        formality: 5,
+        formalityLabel: "Neutral",
+        phonetic: "/ðæt meɪks ˈtoʊtəl sɛns/",
+        dialogue: "Teacher: \"We visualize data so readers understand patterns faster.\"\nStudent: \"Oh, that makes total sense!\"",
+        equivalent: "Formal: \"That is a very logical explanation.\""
+      },
+      {
+        id: 19,
+        expression: "Excuse me, where is the nearest restroom?",
+        meaning: "Permisi, di mana toilet terdekat?",
+        category: "Requesting",
+        context: "Public Places",
+        frequency: 83,
+        formality: 8,
+        formalityLabel: "Formal",
+        phonetic: "/ɪkˈskjuːz mi wɛər ɪz ðə ˈnɪərɪst ˈrɛstruːm/",
+        dialogue: "Visitor: \"Excuse me, where is the nearest restroom?\"\nStaff: \"Go straight ahead and turn left.\"",
+        equivalent: "Informal: \"Where's the bathroom?\""
+      },
+      {
+        id: 20,
+        expression: "You're very welcome!",
+        meaning: "Sama-sama! (Dengan senang hati)",
+        category: "Gratitude",
+        context: "Public Places",
+        frequency: 94,
+        formality: 6,
+        formalityLabel: "Neutral",
+        phonetic: "/jʊər ˈvɛri ˈwɛlkəm/",
+        dialogue: "Customer: \"Thank you for your help!\"\nCashier: \"You're very welcome! Have a nice day.\"",
+        equivalent: "Informal: \"No problem!\" / \"Anytime!\""
+      },
+      {
+        id: 21,
+        expression: "Gimme a sec, I'm almost ready.",
+        meaning: "Tunggu sebentar ya, aku hampir siap.",
+        category: "Requesting",
+        context: "Home",
+        frequency: 80,
+        formality: 1,
+        formalityLabel: "Informal",
+        phonetic: "/ˈɡɪmi ə sɛk aɪm ˈɔːlmoʊst ˈrɛdi/",
+        dialogue: "Friend: \"Hurry up, the school bus is coming!\"\nYou: \"Gimme a sec, I'm almost ready!\"",
+        equivalent: "Formal: \"Could you please wait a moment?\""
+      },
+      {
+        id: 22,
+        expression: "Could you please wait a moment?",
+        meaning: "Bisakah Anda menunggu sebentar?",
+        category: "Requesting",
+        context: "Public Places",
+        frequency: 75,
+        formality: 9,
+        formalityLabel: "Formal",
+        phonetic: "/kʊd juː pliːz weɪt ə ˈmoʊmənt/",
+        dialogue: "Receptionist: \"Could you please wait a moment while I check your data?\"\nGuest: \"Certainly, take your time.\"",
+        equivalent: "Informal: \"Hold on a sec!\""
+      },
+      {
+        id: 23,
+        expression: "I'm heading out now. See you later!",
+        meaning: "Aku berangkat dulu ya. Sampai jumpa nanti!",
+        category: "Greetings",
+        context: "Home",
+        frequency: 85,
+        formality: 3,
+        formalityLabel: "Informal",
+        phonetic: "/aɪm ˈhɛdɪŋ aʊt naʊ siː juː ˈleɪtər/",
+        dialogue: "You: \"Mom, I'm heading out now. See you later!\"\nMom: \"Take care on the road!\"",
+        equivalent: "Formal: \"I must take my leave now. Goodbye.\""
+      },
+      {
+        id: 24,
+        expression: "Pardon me, I didn't catch your name.",
+        meaning: "Maaf, saya kurang jelas mendengar nama Anda.",
+        category: "Apologizing",
+        context: "Public Places",
+        frequency: 66,
+        formality: 8,
+        formalityLabel: "Formal",
+        phonetic: "/ˈpɑːrdən mi aɪ ˈdɪdnt kætʃ jɔːr neɪm/",
+        dialogue: "You: \"Pardon me, I didn't catch your name.\"\nNew Acquaintance: \"Oh, I'm Raka from SMKN 3 Bone.\"",
+        equivalent: "Informal: \"Sorry, what was your name again?\""
+      },
+      {
+        id: 25,
+        expression: "For sure! Count me in.",
+        meaning: "Tentu saja! Aku ikut.",
+        category: "Agreement",
+        context: "Home",
+        frequency: 73,
+        formality: 2,
+        formalityLabel: "Informal",
+        phonetic: "/fɔːr ʃʊər kaʊnt mi ɪn/",
+        dialogue: "Cousin: \"Want to play badminton this afternoon?\"\nYou: \"For sure! Count me in.\"",
+        equivalent: "Formal: \"I would be delighted to participate.\""
+      },
+      {
+        id: 26,
+        expression: "Thank you for your guidance, Sir/Ma'am.",
+        meaning: "Terima kasih atas bimbingan Anda, Pak/Bu.",
+        category: "Gratitude",
+        context: "School",
+        frequency: 79,
+        formality: 10,
+        formalityLabel: "Formal",
+        phonetic: "/θæŋk juː fɔːr jɔːr ˈɡaɪdəns/",
+        dialogue: "Student: \"Thank you for your guidance during our internship preparation, Ma'am.\"\nTeacher: \"You're welcome. Keep up the great work!\"",
+        equivalent: "Informal: \"Thanks for helping me out!\""
+      },
+      {
+        id: 27,
+        expression: "Let's wrap up our discussion.",
+        meaning: "Mari kita akhiri/simpulkan diskusi kita.",
+        category: "Agreement",
+        context: "School",
+        frequency: 71,
+        formality: 7,
+        formalityLabel: "Neutral",
+        phonetic: "/lɛts ræp ʌp ˈaʊər dɪˈskʌʃən/",
+        dialogue: "Group Leader: \"Time is almost up. Let's wrap up our discussion.\"\nMember: \"Okay, I'll write the final summary.\"",
+        equivalent: "Informal: \"Let's finish this up.\""
+      },
+      {
+        id: 28,
+        expression: "Keep the change, please.",
+        meaning: "Ambil saja kembaliannya.",
+        category: "Gratitude",
+        context: "Public Places",
+        frequency: 69,
+        formality: 6,
+        formalityLabel: "Neutral",
+        phonetic: "/kiːp ðə tʃeɪndʒ pliːz/",
+        dialogue: "Buyer: \"Here is twenty thousand. Keep the change, please.\"\nDriver: \"Thank you very much!\"",
+        equivalent: "Informal: \"Keep the rest!\""
+      }
+    ];
+
+    // Paired Comparison Data for Formality Matrix Table
+    const FORMALITY_PAIRS = [
+      {
+        situation: "Menyapa & Menanyakan Kabar",
+        informalId: 11, // What's up?
+        neutralId: 1,   // How's it going?
+        formalId: 2     // Good morning, Sir/Ma'am.
+      },
+      {
+        situation: "Mengucapkan Terima Kasih",
+        informalId: 7,  // Thanks a bunch!
+        neutralId: 6,   // I really appreciate it.
+        formalId: 26    // Thank you for your guidance, Sir/Ma'am.
+      },
+      {
+        situation: "Meminta Orang Menunggu",
+        informalId: 21, // Gimme a sec, I'm almost ready.
+        neutralId: 5,   // Can you give me a hand?
+        formalId: 22    // Could you please wait a moment?
+      },
+      {
+        situation: "Meminta Maaf atas Kesalahan",
+        informalId: 9,  // My bad! That was my fault.
+        neutralId: 14,  // No worries, it's totally fine.
+        formalId: 8     // I sincerely apologize for being late.
+      },
+      {
+        situation: "Menyatakan Pendapat / Setuju",
+        informalId: 25, // For sure! Count me in.
+        neutralId: 18,  // That makes total sense.
+        formalId: 17    // I'm afraid I have a different opinion.
+      }
+    ];
+
+    // Quiz Simulation Scenarios (8 Questions - Target >= 80%)
+    const QUIZ_QUESTIONS = [
+      {
+        context: "School",
+        register: "Formal (Guru)",
+        scenario: "Kamu terlambat masuk kelas Bahasa Inggris karena ban motor bocor. Ungkapan apa yang paling sopan diucapkan kepada gurumu?",
+        options: [
+          "My bad! That was my fault.",
+          "I sincerely apologize for being late, Sir/Ma'am.",
+          "No worries, it's totally fine.",
+          "What's up? Sorry I'm late."
+        ],
+        correctIndex: 1,
+        explanation: "Kepada guru di lingkungan sekolah (Formal 10/10), gunakan 'I sincerely apologize for being late' dibandingkan ungkapan slang 'My bad' yang hanya cocok untuk teman sebaya."
+      },
+      {
+        context: "Public Places",
+        register: "Neutral (Kantin/Toko)",
+        scenario: "Kamu sedang membeli alat tulis di koperasi sekolah dan ingin menanyakan harganya kepada penjaga koperasi. Ungkapan yang tepat adalah...",
+        options: [
+          "How much does this cost?",
+          "Gimme a sec, I'm almost ready.",
+          "Make yourself at home.",
+          "I couldn't agree more."
+        ],
+        correctIndex: 0,
+        explanation: "'How much does this cost?' memiliki frekuensi 90% dan register netral-sopan yang sangat tepat digunakan saat bertransaksi di tempat publik/kantin."
+      },
+      {
+        context: "Home",
+        register: "Informal (Saudara/Keluarga)",
+        scenario: "Kakakmu baru saja membantu memperbaiki rantai sepedamu di rumah. Ungkapan santai untuk berterima kasih adalah...",
+        options: [
+          "Thank you for your guidance, Sir.",
+          "Pardon me, I didn't catch your name.",
+          "Thanks a bunch!",
+          "I'm afraid I have a different opinion."
+        ],
+        correctIndex: 2,
+        explanation: "Di rumah bersama saudara (konteks Home, Informal 2/10), 'Thanks a bunch!' terasa akrab, hangat, dan natural."
+      },
+      {
+        context: "School",
+        register: "Formal (Kelas)",
+        scenario: "Guru menjelaskan materi dengan cukup cepat dan kamu kurang jelas mendengar bagian akhir. Bagaimana cara meminta guru mengulanginya dengan sopan?",
+        options: [
+          "Say that again?",
+          "Could you please repeat that?",
+          "Gimme a sec!",
+          "Keep the change, please."
+        ],
+        correctIndex: 1,
+        explanation: "'Could you please repeat that?' berada di level kesopanan 8/10 sehingga sangat santun digunakan di ruang kelas kepada guru."
+      },
+      {
+        context: "Public Places",
+        register: "Informal (Teman di Kantin)",
+        scenario: "Kamu bertemu teman akrabmu di kantin sekolah saat jam istirahat. Sapaan santai yang paling sering digunakan (frekuensi 93%) adalah...",
+        options: [
+          "Good morning, Sir.",
+          "Pardon me, I didn't catch your name.",
+          "What's up?",
+          "I sincerely apologize."
+        ],
+        correctIndex: 2,
+        explanation: "'What's up?' adalah ungkapan sapaan informal paling populer (93%) untuk menyapa teman sebaya di tempat santai seperti kantin."
+      },
+      {
+        context: "School",
+        register: "Formal (Diskusi Kelas)",
+        scenario: "Dalam diskusi kelompok di kelas, kamu tidak sependapat dengan ide temanmu namun ingin menyampaikannya secara sopan dan akademik. Kamu berkata...",
+        options: [
+          "My bad! That was my fault.",
+          "I'm afraid I have a different opinion.",
+          "I'm heading out now.",
+          "Can you give me a hand?"
+        ],
+        correctIndex: 1,
+        explanation: "'I'm afraid I have a different opinion' (Formal 9/10) menunjukkan ketidaksetujuan secara profesional tanpa menyinggung lawan bicara."
+      },
+      {
+        context: "Home",
+        register: "Neutral (Orang Tua)",
+        scenario: "Ibumu membawa banyak barang belanjaan di dapur dan meminta bantuanmu: 'Can you give me a hand?'. Apa maksud ungkapan Ibu?",
+        options: [
+          "Ibu memintamu mencuci tangan.",
+          "Ibu memintamu membantunya sebentar.",
+          "Ibu menyuruhmu segera berangkat sekolah.",
+          "Ibu menanyakan harga belanjaan."
+        ],
+        correctIndex: 1,
+        explanation: "Idiom 'give me a hand' berarti 'membantu' (help). Ungkapan ini sering digunakan di rumah maupun kerja tim."
+      },
+      {
+        context: "Public Places",
+        register: "Formal (Resepsionis / Kantor)",
+        scenario: "Saat kamu melaksanakan Praktik Kerja Lapangan (PKL), ada tamu datang dan kamu memintanya menunggu sebentar selagi mengecek data. Ungkapan terbaik adalah...",
+        options: [
+          "Gimme a sec!",
+          "Hold on bro!",
+          "Could you please wait a moment?",
+          "See you later!"
+        ],
+        correctIndex: 2,
+        explanation: "Dalam suasana kerja/PKL (Formal 9/10), 'Could you please wait a moment?' jauh lebih profesional daripada 'Gimme a sec!'."
+      }
+    ];
+
+    // 2. APPLICATION STATE
+    let currentPage = 'home';
+    let selectedFreqCategory = 'All';
+    let freqSearchQuery = '';
+    let selectedContextFilter = 'All';
+    let activeModalExpression = null;
+
+    // Chart Instances
+    let barChartInstance = null;
+    let pieChartInstance = null;
+    let scatterChartInstance = null;
+
+    // Quiz State
+    let quizIndex = 0;
+    let quizScore = 0;
+    let quizAnswered = false;
+
+    // 3. NAVIGATION CONTROLLER (5 Pages from LK-2)
+    function navigateTo(pageId) {
+      currentPage = pageId;
+
+      // Hide all sections
+      document.querySelectorAll('.page-section').forEach(sec => {
+        sec.classList.add('hidden');
+      });
+
+      // Show target section
+      const targetSec = document.getElementById(`page-${pageId}`);
+      if (targetSec) {
+        targetSec.classList.remove('hidden');
+      }
+
+      // Update Desktop & Mobile Nav Button Active States
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const target = btn.getAttribute('data-nav');
+        if (target === pageId) {
+          btn.classList.remove('text-slate-200', 'text-slate-300', 'hover:bg-navy-700');
+          btn.classList.add('bg-teal-600', 'text-white', 'shadow');
+        } else {
+          btn.classList.remove('bg-teal-600', 'text-white', 'shadow');
+          btn.classList.add('text-slate-200', 'hover:bg-navy-700');
+        }
+      });
+
+      // Render/Resize Charts cleanly when their tab opens
+      if (pageId === 'frequency') {
+        renderFrequencyPage();
+      } else if (pageId === 'context') {
+        renderContextPage();
+      } else if (pageId === 'formality') {
+        renderFormalityPage();
+      } else if (pageId === 'quiz') {
+        renderQuizQuestion();
+      }
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // 4. PAGE 2: FREQUENCY BAR CHART & FILTER LOGIC
+    function setFreqCategory(cat) {
+      selectedFreqCategory = cat;
+      document.querySelectorAll('.freq-cat-btn').forEach(btn => {
+        if (btn.getAttribute('data-cat') === cat) {
+          btn.classList.remove('bg-slate-100', 'text-slate-700', 'hover:bg-slate-200');
+          btn.classList.add('bg-navy-800', 'text-white');
+        } else {
+          btn.classList.remove('bg-navy-800', 'text-white');
+          btn.classList.add('bg-slate-100', 'text-slate-700', 'hover:bg-slate-200');
+        }
+      });
+      renderFrequencyPage();
+    }
+
+    function handleFreqSearch(val) {
+      freqSearchQuery = val.trim().toLowerCase();
+      renderFrequencyPage();
+    }
+
+    function getFilteredFrequencyData() {
+      return EXPRESSIONS_DATA
+        .filter(item => {
+          const matchCat = selectedFreqCategory === 'All' || item.category === selectedFreqCategory;
+          const matchSearch = !freqSearchQuery ||
+            item.expression.toLowerCase().includes(freqSearchQuery) ||
+            item.meaning.toLowerCase().includes(freqSearchQuery) ||
+            item.context.toLowerCase().includes(freqSearchQuery);
+          return matchCat && matchSearch;
+        })
+        .sort((a, b) => b.frequency - a.frequency);
+    }
+
+    function renderFrequencyPage() {
+      const filtered = getFilteredFrequencyData();
+      const topChartItems = filtered.slice(0, 12); // Display top 12 in bar chart for optimal readability
+
+      document.getElementById('freq-count-label').textContent = filtered.length;
+
+      // Update Insight Box dynamically
+      const insightTitle = document.getElementById('freq-insight-title');
+      const insightDesc = document.getElementById('freq-insight-desc');
+      if (topChartItems.length > 0) {
+        const topItem = topChartItems[0];
+        insightTitle.textContent = `Paling Sering: "${topItem.expression}" (${topItem.frequency}%)`;
+        insightDesc.textContent = `Dalam kategori ${selectedFreqCategory === 'All' ? 'Semua Kategori' : selectedFreqCategory}, ungkapan ini menduduki peringkat teratas dan sangat direkomendasikan untuk dikuasai terlebih dahulu.`;
+      } else {
+        insightTitle.textContent = "Data Tidak Ditemukan";
+        insightDesc.textContent = "Coba ubah kata kunci pencarian atau pilih kategori lain untuk melihat grafik frekuensi.";
+      }
+
+      // Render Bar Chart
+      const ctx = document.getElementById('frequencyBarChart').getContext('2d');
+      if (barChartInstance) {
+        barChartInstance.destroy();
+      }
+
+      const labels = topChartItems.map(i => i.expression.length > 24 ? i.expression.slice(0, 22) + '...' : i.expression);
+      const values = topChartItems.map(i => i.frequency);
+      const bgColors = topChartItems.map(i => {
+        if (i.frequency >= 85) return '#0F294A'; // Navy Blue
+        if (i.frequency >= 75) return '#14B8A6'; // Soft Teal
+        return '#F97316'; // Accent Orange
+      });
+
+      barChartInstance = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: labels,
+          datasets: [{
+            label: 'Frekuensi Penggunaan (%)',
+            data: values,
+            backgroundColor: bgColors,
+            borderRadius: 8,
+            borderSkipped: false,
+            barPercentage: 0.68
+          }]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          onClick: (event, elements) => {
+            if (elements.length > 0) {
+              const idx = elements[0].index;
+              const clickedItem = topChartItems[idx];
+              if (clickedItem) openExpressionModal(clickedItem.id);
+            }
+          },
+          onHover: (event, elements) => {
+            event.native.target.style.cursor = elements.length ? 'pointer' : 'default';
+          },
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              backgroundColor: '#0F294A',
+              padding: 12,
+              titleFont: { size: 13, weight: 'bold' },
+              bodyFont: { size: 12 },
+              callbacks: {
+                title: (items) => topChartItems[items[0].dataIndex].expression,
+                label: (context) => {
+                  const item = topChartItems[context.dataIndex];
+                  return [
+                    `Frekuensi: ${item.frequency}%`,
+                    `Konteks: ${item.context} | ${item.formalityLabel}`,
+                    `Klik batang untuk detail & audio`
+                  ];
+                }
+              }
+            }
+          },
+          scales: {
+            x: {
+              min: 0,
+              max: 100,
+              grid: { color: '#F1F5F9' },
+              ticks: {
+                callback: (val) => val + '%',
+                font: { size: 11, weight: '600' },
+                color: '#475569'
+              }
+            },
+            y: {
+              grid: { display: false },
+              ticks: {
+                font: { size: 12, weight: '600' },
+                color: '#0F294A'
+              }
+            }
+          }
+        }
+      });
+
+      // Render Cards List below chart
+      const grid = document.getElementById('freq-cards-grid');
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="col-span-full bg-white p-8 rounded-2xl border border-slate-200 text-center text-slate-500">Tidak ada ungkapan yang cocok dengan pencarian Anda.</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(item => createExpressionCardHTML(item)).join('');
+    }
+
+    // 5. PAGE 3: CONTEXT MAPPING PIE CHART & LOCATION FILTER
+    function setContextFilter(ctxName) {
+      selectedContextFilter = ctxName;
+      document.querySelectorAll('.ctx-btn').forEach(btn => {
+        if (btn.getAttribute('data-ctx') === ctxName) {
+          btn.classList.remove('bg-slate-100', 'text-slate-700', 'hover:bg-slate-200');
+          btn.classList.add('bg-navy-800', 'text-white');
+        } else {
+          btn.classList.remove('bg-navy-800', 'text-white');
+          btn.classList.add('bg-slate-100', 'text-slate-700', 'hover:bg-slate-200');
+        }
+      });
+      renderContextPage();
+    }
+
+    function renderContextPage() {
+      const schoolCount = EXPRESSIONS_DATA.filter(i => i.context === 'School').length;
+      const homeCount = EXPRESSIONS_DATA.filter(i => i.context === 'Home').length;
+      const publicCount = EXPRESSIONS_DATA.filter(i => i.context === 'Public Places').length;
+
+      const ctxCanvas = document.getElementById('contextPieChart').getContext('2d');
+      if (pieChartInstance) {
+        pieChartInstance.destroy();
+      }
+
+      const contextCategories = ['School', 'Home', 'Public Places'];
+      pieChartInstance = new Chart(ctxCanvas, {
+        type: 'doughnut',
+        data: {
+          labels: ['School (Sekolah/Kelas)', 'Home (Rumah/Keluarga)', 'Public Places (Kantin/Publik)'],
+          datasets: [{
+            data: [schoolCount, homeCount, publicCount],
+            backgroundColor: ['#0F294A', '#14B8A6', '#F97316'],
+            borderWidth: 3,
+            borderColor: '#FFFFFF',
+            hoverOffset: 10
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: '55%',
+          onClick: (event, elements) => {
+            if (elements.length > 0) {
+              const idx = elements[0].index;
+              setContextFilter(contextCategories[idx]);
+            }
+          },
+          onHover: (event, elements) => {
+            event.native.target.style.cursor = elements.length ? 'pointer' : 'default';
+          },
+          plugins: {
+            legend: {
+              position: 'bottom',
+              labels: {
+                padding: 16,
+                usePointStyle: true,
+                font: { size: 12, weight: '600' },
+                color: '#0F294A'
+              }
+            },
+            tooltip: {
+              backgroundColor: '#0F294A',
+              padding: 12,
+              callbacks: {
+                label: (ctx) => ` ${ctx.label}: ${ctx.raw} ungkapan (Klik untuk filter)`
+              }
+            }
+          }
+        }
+      });
+
+      // Filter list & Update Banner
+      const filtered = selectedContextFilter === 'All'
+        ? EXPRESSIONS_DATA
+        : EXPRESSIONS_DATA.filter(i => i.context === selectedContextFilter);
+
+      const bannerTag = document.getElementById('ctx-banner-tag');
+      const bannerTitle = document.getElementById('ctx-banner-title');
+      const bannerDesc = document.getElementById('ctx-banner-desc');
+
+      if (selectedContextFilter === 'School') {
+        bannerTag.textContent = "Area Konteks: School";
+        bannerTitle.textContent = `Lingkungan Sekolah & Kelas (${filtered.length} Ungkapan)`;
+        bannerDesc.textContent = "Ungkapan untuk berinteraksi dengan guru, bertanya di kelas, diskusi kelompok, dan persiapan praktik kejuruan SMK.";
+      } else if (selectedContextFilter === 'Home') {
+        bannerTag.textContent = "Area Konteks: Home";
+        bannerTitle.textContent = `Lingkungan Rumah & Keluarga (${filtered.length} Ungkapan)`;
+        bannerDesc.textContent = "Ungkapan hangat dan akrab untuk percakapan bersama orang tua, saudara, dan tamu di rumah.";
+      } else if (selectedContextFilter === 'Public Places') {
+        bannerTag.textContent = "Area Konteks: Public Places";
+        bannerTitle.textContent = `Tempat Publik, Kantin & Toko (${filtered.length} Ungkapan)`;
+        bannerDesc.textContent = "Ungkapan praktis saat berbelanja, memesan makanan di kantin, menanyakan arah, atau menyapa di ruang umum.";
+      } else {
+        bannerTag.textContent = "Semua Area Situasi";
+        bannerTitle.textContent = `Seluruh Konteks Percakapan (${filtered.length} Ungkapan)`;
+        bannerDesc.textContent = "Klik salah satu irisan diagram di sebelah kiri untuk memfokuskan latihan pada satu lokasi spesifik.";
+      }
+
+      document.getElementById('context-cards-grid').innerHTML = filtered
+        .map(item => createExpressionCardHTML(item))
+        .join('');
+    }
+
+    // 6. PAGE 4: FORMALITY SCATTER MATRIX & COMPARISON TABLE
+    function renderFormalityPage() {
+      const scatterCanvas = document.getElementById('formalityScatterChart').getContext('2d');
+      if (scatterChartInstance) {
+        scatterChartInstance.destroy();
+      }
+
+      const informalPoints = EXPRESSIONS_DATA.filter(i => i.formality <= 3).map(i => ({ x: i.formality, y: i.frequency, item: i }));
+      const neutralPoints = EXPRESSIONS_DATA.filter(i => i.formality >= 4 && i.formality <= 7).map(i => ({ x: i.formality, y: i.frequency, item: i }));
+      const formalPoints = EXPRESSIONS_DATA.filter(i => i.formality >= 8).map(i => ({ x: i.formality, y: i.frequency, item: i }));
+
+      scatterChartInstance = new Chart(scatterCanvas, {
+        type: 'scatter',
+        data: {
+          datasets: [
+            {
+              label: 'Informal (1–3)',
+              data: informalPoints,
+              backgroundColor: '#F97316',
+              pointRadius: 8,
+              pointHoverRadius: 11
+            },
+            {
+              label: 'Neutral (4–7)',
+              data: neutralPoints,
+              backgroundColor: '#14B8A6',
+              pointRadius: 8,
+              pointHoverRadius: 11
+            },
+            {
+              label: 'Formal (8–10)',
+              data: formalPoints,
+              backgroundColor: '#0F294A',
+              pointRadius: 8,
+              pointHoverRadius: 11
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          onClick: (event, elements) => {
+            if (elements.length > 0) {
+              const el = elements[0];
+              const dataset = scatterChartInstance.data.datasets[el.datasetIndex];
+              const pointData = dataset.data[el.index];
+              if (pointData && pointData.item) {
+                openExpressionModal(pointData.item.id);
+              }
+            }
+          },
+          onHover: (event, elements) => {
+            event.native.target.style.cursor = elements.length ? 'pointer' : 'default';
+          },
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              backgroundColor: '#0F294A',
+              padding: 12,
+              callbacks: {
+                title: (items) => items[0].raw.item.expression,
+                label: (ctx) => {
+                  const it = ctx.raw.item;
+                  return [
+                    `Arti: ${it.meaning}`,
+                    `Kesopanan: ${it.formality}/10 (${it.formalityLabel})`,
+                    `Frekuensi: ${it.frequency}% | Konteks: ${it.context}`,
+                    `Klik titik untuk contoh & audio`
+                  ];
+                }
+              }
+            }
+          },
+          scales: {
+            x: {
+              min: 0,
+              max: 11,
+              title: {
+                display: true,
+                text: 'Tingkat Kesopanan (1 = Sangat Santai/Informal  →  10 = Sangat Resmi/Formal)',
+                font: { size: 12, weight: 'bold' },
+                color: '#0F294A'
+              },
+              ticks: {
+                stepSize: 1,
+                callback: (v) => (v >= 1 && v <= 10 ? v : '')
+              },
+              grid: { color: '#F1F5F9' }
+            },
+            y: {
+              min: 55,
+              max: 100,
+              title: {
+                display: true,
+                text: 'Frekuensi Penggunaan (%)',
+                font: { size: 12, weight: 'bold' },
+                color: '#0F294A'
+              },
+              ticks: {
+                callback: (v) => v + '%'
+              },
+              grid: { color: '#F1F5F9' }
+            }
+          }
+        }
+      });
+
+      // Render Comparison Table
+      const tbody = document.getElementById('formality-comparison-tbody');
+      tbody.innerHTML = FORMALITY_PAIRS.map(pair => {
+        const inf = EXPRESSIONS_DATA.find(e => e.id === pair.informalId);
+        const neu = EXPRESSIONS_DATA.find(e => e.id === pair.neutralId);
+        const frm = EXPRESSIONS_DATA.find(e => e.id === pair.formalId);
+
+        return `
+          <tr class="hover:bg-slate-50/80 transition">
+            <td class="py-4 px-4 font-bold text-navy-800 align-top">${pair.situation}</td>
+            <td class="py-4 px-4 align-top">
+              <button onclick="openExpressionModal(${inf.id})" class="text-left group">
+                <p class="font-bold text-accent-600 group-hover:underline">"${inf.expression}" &#128266;</p>
+                <p class="text-xs text-slate-500 mt-0.5">${inf.meaning} (Skor ${inf.formality}/10)</p>
+              </button>
+            </td>
+            <td class="py-4 px-4 align-top">
+              <button onclick="openExpressionModal(${neu.id})" class="text-left group">
+                <p class="font-bold text-teal-700 group-hover:underline">"${neu.expression}" &#128266;</p>
+                <p class="text-xs text-slate-500 mt-0.5">${neu.meaning} (Skor ${neu.formality}/10)</p>
+              </button>
+            </td>
+            <td class="py-4 px-4 align-top">
+              <button onclick="openExpressionModal(${frm.id})" class="text-left group">
+                <p class="font-bold text-navy-800 group-hover:underline">"${frm.expression}" &#128266;</p>
+                <p class="text-xs text-slate-500 mt-0.5">${frm.meaning} (Skor ${frm.formality}/10)</p>
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // 7. SHARED CARD COMPONENT HTML
+    function createExpressionCardHTML(item) {
+      let formalityBadgeClass = 'bg-teal-50 text-teal-700 border-teal-200';
+      if (item.formality <= 3) formalityBadgeClass = 'bg-orange-50 text-accent-600 border-orange-200';
+      if (item.formality >= 8) formalityBadgeClass = 'bg-navy-800 text-white border-navy-800';
+
+      return `
+        <div onclick="openExpressionModal(${item.id})" class="group cursor-pointer bg-white rounded-2xl p-5 border border-slate-200 hover:border-teal-500 shadow-sm hover:shadow-md transition-all flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-2.5">
+              <span class="px-2.5 py-0.5 rounded-lg text-xs font-bold bg-slate-100 text-navy-800">${item.context}</span>
+              <span class="px-2.5 py-0.5 rounded-lg text-xs font-bold border ${formalityBadgeClass}">${item.formalityLabel} (${item.formality}/10)</span>
+            </div>
+            <h4 class="font-extrabold text-base sm:text-lg text-navy-800 group-hover:text-teal-600 transition-colors leading-snug">
+              "${item.expression}"
+            </h4>
+            <p class="text-sm text-slate-600 mt-1">${item.meaning}</p>
+          </div>
+
+          <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <div class="w-16 h-2 rounded-full bg-slate-100 overflow-hidden">
+                <div class="h-full bg-teal-500" style="width: ${item.frequency}%"></div>
+              </div>
+              <span class="text-xs font-bold text-slate-600">${item.frequency}% Freq</span>
+            </div>
+            <button type="button" onclick="event.stopPropagation(); speakText('${item.expression.replace(/'/g, "\\'")}', 1.0)" class="px-3 py-1.5 rounded-xl bg-accent-500/10 hover:bg-accent-500 text-accent-600 hover:text-white text-xs font-bold transition flex items-center gap-1" title="Dengar Pelafalan">
+              <span>&#128266; Audio</span>
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    // 8. MODAL POP-UP & WEB SPEECH AUDIO PRONUNCIATION
+    function openExpressionModal(id) {
+      const item = EXPRESSIONS_DATA.find(e => e.id === id);
+      if (!item) return;
+      activeModalExpression = item;
+
+      document.getElementById('modal-category-badge').textContent = item.category;
+      document.getElementById('modal-context-badge').textContent = item.context;
+      document.getElementById('modal-formality-badge').textContent = `${item.formalityLabel} (${item.formality}/10)`;
+      document.getElementById('modal-expression-title').textContent = `"${item.expression}"`;
+      document.getElementById('modal-expression-meaning').textContent = item.meaning;
+      document.getElementById('modal-phonetic-hint').textContent = `Fonetik: ${item.phonetic} • Klik putar untuk mendengar`;
+      document.getElementById('modal-freq-value').textContent = `${item.frequency}%`;
+      document.getElementById('modal-formality-score').textContent = `${item.formality} / 10 (${item.formalityLabel})`;
+      document.getElementById('modal-dialogue-text').textContent = item.dialogue;
+      document.getElementById('modal-equivalent-text').textContent = item.equivalent;
+
+      const modal = document.getElementById('expression-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeExpressionModal() {
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
+      const modal = document.getElementById('expression-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function speakText(text, rate = 1.0, btnElement = null) {
+      if (!('speechSynthesis' in window)) {
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = 'en-US';
+      utterance.rate = rate;
+      utterance.pitch = 1.0;
+
+      // Prefer a clear English voice if available
+      const voices = window.speechSynthesis.getVoices();
+      const enVoice = voices.find(v => v.lang.includes('en-US') && v.name.includes('Google')) ||
+                      voices.find(v => v.lang.includes('en-US')) ||
+                      voices.find(v => v.lang.includes('en'));
+      if (enVoice) utterance.voice = enVoice;
+
+      if (btnElement) {
+        btnElement.classList.add('speaking-pulse');
+        utterance.onend = () => btnElement.classList.remove('speaking-pulse');
+        utterance.onerror = () => btnElement.classList.remove('speaking-pulse');
+      }
+
+      window.speechSynthesis.speak(utterance);
+    }
+
+    function speakCurrentExpression(rate) {
+      if (!activeModalExpression) return;
+      const playBtn = document.getElementById('modal-play-audio-btn');
+      speakText(activeModalExpression.expression, rate, playBtn);
+    }
+
+    function speakDialogueExample() {
+      if (!activeModalExpression) return;
+      // Clean speaker labels for natural TTS reading
+      const cleanDialogue = activeModalExpression.dialogue
+        .replace(/^[A-Za-z\s]+:\s*/gm, '')
+        .replace(/"/g, '');
+      speakText(cleanDialogue, 0.95);
+    }
+
+    // 9. QUICK GLOBAL SEARCH DRAWER
+    function openQuickSearchDrawer() {
+      const modal = document.getElementById('quick-search-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      const input = document.getElementById('global-search-input');
+      input.value = '';
+      renderGlobalSearchResults('');
+      setTimeout(() => input.focus(), 50);
+    }
+
+    function closeQuickSearchDrawer() {
+      const modal = document.getElementById('quick-search-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function renderGlobalSearchResults(query) {
+      const q = query.trim().toLowerCase();
+      const results = EXPRESSIONS_DATA.filter(item =>
+        item.expression.toLowerCase().includes(q) ||
+        item.meaning.toLowerCase().includes(q) ||
+        item.context.toLowerCase().includes(q) ||
+        item.category.toLowerCase().includes(q)
+      ).slice(0, 10);
+
+      const container = document.getElementById('global-search-results');
+      if (results.length === 0) {
+        container.innerHTML = `<div class="p-6 text-center text-sm text-slate-500">Ungkapan tidak ditemukan. Coba kata kunci lain.</div>`;
+        return;
+      }
+
+      container.innerHTML = results.map(item => `
+        <button onclick="closeQuickSearchDrawer(); openExpressionModal(${item.id});" class="w-full text-left p-3.5 hover:bg-slate-50 rounded-xl transition flex items-center justify-between gap-3">
+          <div>
+            <p class="font-bold text-navy-800 text-sm sm:text-base">"${item.expression}"</p>
+            <p class="text-xs text-slate-500">${item.meaning}</p>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <span class="px-2 py-0.5 rounded bg-teal-50 text-teal-700 text-xs font-bold">${item.context}</span>
+            <span class="px-2 py-0.5 rounded bg-slate-100 text-navy-800 text-xs font-bold">${item.frequency}%</span>
+          </div>
+        </button>
+      `).join('');
+    }
+
+    // 10. PAGE 5: INTERACTIVE DIALOGUE QUIZ SIMULATION
+    function renderQuizQuestion() {
+      const qArea = document.getElementById('quiz-question-area');
+      const rArea = document.getElementById('quiz-result-area');
+
+      if (quizIndex >= QUIZ_QUESTIONS.length) {
+        qArea.classList.add('hidden');
+        rArea.classList.remove('hidden');
+        showFinalQuizResult();
+        return;
+      }
+
+      qArea.classList.remove('hidden');
+      rArea.classList.add('hidden');
+      quizAnswered = false;
+
+      const currentQ = QUIZ_QUESTIONS[quizIndex];
+      const pct = ((quizIndex + 1) / QUIZ_QUESTIONS.length) * 100;
+
+      document.getElementById('quiz-progress-text').textContent = `Pertanyaan ${quizIndex + 1} dari ${QUIZ_QUESTIONS.length}`;
+      document.getElementById('quiz-progress-bar').style.width = `${pct}%`;
+      document.getElementById('quiz-score-badge').textContent = `Skor Sementara: ${Math.round((quizScore / QUIZ_QUESTIONS.length) * 100)}%`;
+
+      document.getElementById('quiz-context-pill').textContent = `Konteks: ${currentQ.context}`;
+      document.getElementById('quiz-register-pill').textContent = `Target: ${currentQ.register}`;
+      document.getElementById('quiz-scenario-text').textContent = currentQ.scenario;
+
+      const feedbackBox = document.getElementById('quiz-feedback-box');
+      feedbackBox.classList.add('hidden');
+      document.getElementById('quiz-next-btn').classList.add('hidden');
+
+      const optionsList = document.getElementById('quiz-options-list');
+      optionsList.innerHTML = currentQ.options.map((opt, idx) => `
+        <button onclick="selectQuizOption(${idx})" id="quiz-opt-${idx}" class="w-full text-left p-4 rounded-2xl border-2 border-slate-200 hover:border-teal-500 hover:bg-teal-50/30 transition font-semibold text-sm sm:text-base text-navy-800 flex items-center justify-between gap-3">
+          <span><strong class="text-teal-700 mr-2">${String.fromCharCode(65 + idx)}.</strong> "${opt}"</span>
+        </button>
+      `).join('');
+    }
+
+    function selectQuizOption(selectedIdx) {
+      if (quizAnswered) return;
+      quizAnswered = true;
+
+      const currentQ = QUIZ_QUESTIONS[quizIndex];
+      const isCorrect = selectedIdx === currentQ.correctIndex;
+      if (isCorrect) quizScore++;
+
+      // Style all options
+      currentQ.options.forEach((_, idx) => {
+        const btn = document.getElementById(`quiz-opt-${idx}`);
+        btn.disabled = true;
+        btn.classList.remove('hover:border-teal-500', 'hover:bg-teal-50/30');
+
+        if (idx === currentQ.correctIndex) {
+          btn.classList.remove('border-slate-200');
+          btn.classList.add('border-emerald-500', 'bg-emerald-50', 'text-emerald-900');
+        } else if (idx === selectedIdx && !isCorrect) {
+          btn.classList.remove('border-slate-200');
+          btn.classList.add('border-rose-500', 'bg-rose-50', 'text-rose-900');
+        }
+      });
+
+      // Play pronunciation of the correct English answer!
+      speakText(currentQ.options[currentQ.correctIndex], 1.0);
+
+      // Show Feedback
+      const feedbackBox = document.getElementById('quiz-feedback-box');
+      feedbackBox.classList.remove('hidden', 'bg-emerald-50', 'border-emerald-200', 'text-emerald-900', 'bg-rose-50', 'border-rose-200', 'text-rose-900');
+
+      if (isCorrect) {
+        feedbackBox.classList.add('bg-emerald-50', 'border-emerald-200', 'text-emerald-900');
+        feedbackBox.innerHTML = `<p class="font-bold">&#10003; Tepat Sekali!</p><p>${currentQ.explanation}</p>`;
+      } else {
+        feedbackBox.classList.add('bg-rose-50', 'border-rose-200', 'text-rose-900');
+        feedbackBox.innerHTML = `<p class="font-bold">&#10007; Kurang Tepat. Jawaban benar adalah opsi ${String.fromCharCode(65 + currentQ.correctIndex)}.</p><p>${currentQ.explanation}</p>`;
+      }
+
+      document.getElementById('quiz-score-badge').textContent = `Skor Sementara: ${Math.round((quizScore / QUIZ_QUESTIONS.length) * 100)}%`;
+      const nextBtn = document.getElementById('quiz-next-btn');
+      nextBtn.classList.remove('hidden');
+      nextBtn.textContent = quizIndex === QUIZ_QUESTIONS.length - 1 ? 'Lihat Hasil Akhir →' : 'Pertanyaan Berikutnya →';
+    }
+
+    function nextQuizQuestion() {
+      quizIndex++;
+      renderQuizQuestion();
+    }
+
+    function showFinalQuizResult() {
+      const finalPct = Math.round((quizScore / QUIZ_QUESTIONS.length) * 100);
+      const iconEl = document.getElementById('quiz-result-icon');
+      const titleEl = document.getElementById('quiz-result-title');
+      const descEl = document.getElementById('quiz-result-desc');
+
+      iconEl.textContent = `${finalPct}%`;
+      if (finalPct >= 80) {
+        iconEl.className = 'w-24 h-24 mx-auto rounded-full flex items-center justify-center text-white text-3xl font-extrabold shadow-lg bg-emerald-500';
+        titleEl.textContent = `Selamat! Indikator Keberhasilan Tercapai (${finalPct}%)`;
+        descEl.textContent = `Kamu menjawab benar ${quizScore} dari ${QUIZ_QUESTIONS.length} skenario dialog. Ketepatan pemilihan ungkapanmu sudah melampaui target minimal 80%!`;
+      } else {
+        iconEl.className = 'w-24 h-24 mx-auto rounded-full flex items-center justify-center text-white text-3xl font-extrabold shadow-lg bg-accent-500';
+        titleEl.textContent = `Skor Kamu ${finalPct}% — Ayo Coba Lagi!`;
+        descEl.textContent = `Kamu menjawab benar ${quizScore} dari ${QUIZ_QUESTIONS.length} soal. Pelajari kembali Peta Konteks dan Matriks Kesopanan untuk mencapai target ≥ 80%.`;
+      }
+    }
+
+    function restartQuiz() {
+      quizIndex = 0;
+      quizScore = 0;
+      quizAnswered = false;
+      renderQuizQuestion();
+    }
+
+    // Close modals on Escape key or backdrop click
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeExpressionModal();
+        closeQuickSearchDrawer();
+      }
+    });
+
+    document.getElementById('expression-modal').addEventListener('click', (e) => {
+      if (e.target.id === 'expression-modal') closeExpressionModal();
+    });
+
+    document.getElementById('quick-search-modal').addEventListener('click', (e) => {
+      if (e.target.id === 'quick-search-modal') closeQuickSearchDrawer();
+    });
+
+    // Initialize voices for Web Speech API
+    window.onload = function () {
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.getVoices();
+      }
+      document.getElementById('stat-total-expr').textContent = EXPRESSIONS_DATA.length;
+    };
+  </script>
+</body>
+</html>
